@@ -33,6 +33,8 @@ class UniversityManager:
         key = (student_id, course_id)
         if key in self.__enrollments:
             raise ValueError('Student is already enrolled.')
+        if sum(e.course.id == course_id for e in self.enrollments) >= course.capacity:
+            raise ValueError("Course is full.")
         enrollment = Enrollment(student, course)
         self.__enrollments[key] = enrollment
         return enrollment
@@ -61,3 +63,27 @@ class UniversityManager:
         for enrollment in self.__enrollments.values():
             grade = enrollment.grade if enrollment.grade is not None else 'Not graded'
             print(f'{enrollment.student.name} | {enrollment.course.title} | {grade}')
+
+    @property
+    def users(self):
+        return tuple(self.__users.values())
+
+    @property
+    def courses(self):
+        return tuple(self.__courses.values())
+
+    @property
+    def enrollments(self):
+        return tuple(self.__enrollments.values())
+
+    def withdraw(self, student_id, course_id):
+        if (student_id, course_id) not in self.__enrollments:
+            raise ValueError('Enrollment not found.')
+        del self.__enrollments[student_id, course_id]
+
+    def average(self, student_id):
+        grades = [e.grade for e in self.enrollments if e.student.id == student_id and e.grade is not None]
+        return sum(grades) / len(grades) if grades else None
+
+    def earned_credits(self, student_id):
+        return sum(e.course.credits for e in self.enrollments if e.student.id == student_id and e.grade is not None and e.grade >= 3)

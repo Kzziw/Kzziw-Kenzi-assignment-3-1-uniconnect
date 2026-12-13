@@ -1,82 +1,124 @@
-# Assignment 3.1: UniConnect – University Management System
+# UniConnect — Assignment 3.1
 
-**Student:** Kenzi Benyettou  
-**Course:** Programming Fundamentals  
-**Language:** Python
+Student: Kenzi Benyettou
 
-## Application description
+A desktop university management MVP in Python. It demonstrates the requested OOP concepts through student registration, courses, enrollments, grades, assignments and deadline notifications. Sample records are illustrative.
 
-UniConnect is a simple console-based university management system. It registers students and professors, creates courses, enrolls students and assigns grades. The sample run uses demonstration data. Data is stored in memory and is not saved after the program exits.
+## Run
 
-## Classes
+Install Python 3.9+ with Tkinter (on Ubuntu, install python3-tk), then run `python main.py`. SQLite is included with Python. Data is saved locally in uniconnect.db. No external Python packages are needed.
 
-| Class | Responsibility | Key properties | Key methods |
-| --- | --- | --- | --- |
-| User | Abstract model for university users | id, name | display_info() |
-| Student | Represents a student | inherited id, name | display_info() |
-| Professor | Represents a professor | inherited id, name | display_info() |
-| Course | Represents a course taught by a professor | id, title, professor | constructor |
-| Enrollment | Links a student to a course and stores a grade | id, student, course, grade | set_grade() |
-| UniversityManager | Coordinates registration and academic operations | private user, course and enrollment collections | add_user(), add_course(), enroll(), assign_grade(), show_users(), show_courses(), show_enrollments() |
+## OOP model
 
-## Relationships between classes
+| Class | Responsibility |
+|---|---|
+| User | Abstract identity and display_info contract |
+| Student, Professor | Specialized user roles with different display_info implementations |
+| Course | Professor association, title, credits and capacity |
+| Enrollment | Links student and course, protects and validates grade |
+| Assignment | Course deadline and submission tracking |
+| UniversityManager | Collections, registration, enrollment and academic calculations |
+| Storage | SQLite persistence |
+| App | Graphical interface |
 
-- Inheritance: Student and Professor are specialized types of User.
-- Association: Course holds a reference to a Professor supplied through its constructor.
-- Aggregation: UniversityManager stores collections of independently created User and Course objects.
-- Composition: UniversityManager creates and maintains Enrollment records for its own registration operations.
-- Many-to-many relationship: Enrollment connects Student and Course objects. Each enrollment has a composite identifier consisting of the student ID and course ID.
-- Method parameters: add_user() and add_course() receive objects, while enroll() uses identifiers to find registered objects.
+Inheritance and abstraction are implemented in User and its subclasses. Polymorphism is demonstrated by calling display_info on users of different types. Enrollment.is_valid_grade is a static method called by set_grade. UniversityManager.enroll uses singledispatchmethod to accept either a string ID or a Student object (Python runtime type dispatch, not compile-time overloading). Both variants are available in the interface. Encapsulation protects user identity and enrollment grades. Course references Professor; Enrollment references Student and Course; the manager aggregates collections of objects.
 
-## Four OOP principles
+## UML class diagram
 
-1. Encapsulation: User stores its ID and name in private attributes exposed through read-only properties. Enrollment protects its grade and validates changes through set_grade(). UniversityManager keeps its collections private and rejects duplicate registrations.
-2. Inheritance: Student and Professor inherit common properties and the constructor from User because both are university users.
-3. Polymorphism: UniversityManager.show_users() invokes display_info() on different User objects. Student and Professor provide different implementations.
-4. Abstraction: User uses ABC and abstractmethod to define the display_info() contract that specialized classes must implement.
-
-## Static methods and method overloading
-
-`Enrollment.is_valid_grade(grade)` is a static method that validates a grade without requiring an instance. It is also used by `set_grade()`.
-
-`UniversityManager.enroll()` uses `functools.singledispatchmethod` to provide two implementations: one accepts a string student ID and another accepts a registered Student object. Python uses runtime type dispatch rather than C#-style compile-time overloads. Both forms are demonstrated in main.py.
-
-## Design decisions
-
-Constructors initialize required data and reject invalid values. User and Course identifiers are checked for duplicates during registration. Enrollment uses a composite identifier to prevent duplicate enrollment. Each class has a separate responsibility: user identity, user specialization, course information, enrollment state or coordination of university operations. Grades follow a simplified Polish grading scale from 2 to 5.
-
-## How to run
-
-Requires Python 3.8 or newer. No external packages are needed.
-
-```bash
-python main.py
+```mermaid
+classDiagram
+    class User {
+        <<abstract>>
+        +id
+        +name
+        +display_info()
+    }
+    class Student {
+        +display_info()
+    }
+    class Professor {
+        +display_info()
+    }
+    class Course {
+        +id
+        +title
+        +credits
+        +capacity
+    }
+    class Enrollment {
+        +grade
+        +set_grade(grade)
+        +is_valid_grade(grade)$
+    }
+    class Assignment {
+        +deadline
+        +submissions
+        +submit(student, manager)
+    }
+    class UniversityManager {
+        +add_user(user)
+        +add_course(course)
+        +enroll(student, course_id)
+        +assign_grade(student_id, course_id, grade)
+        +withdraw(student_id, course_id)
+        +average(student_id)
+    }
+    class Storage {
+        +save(manager, assignments)
+        +load()
+    }
+    class App {
+        +show(page)
+    }
+    User <|-- Student
+    User <|-- Professor
+    Course --> Professor
+    Enrollment --> Student
+    Enrollment --> Course
+    Assignment --> Course
+    UniversityManager o-- User
+    UniversityManager o-- Course
+    UniversityManager o-- Enrollment
+    App --> Storage
+    App --> UniversityManager
+    App o-- Assignment
+    Storage ..> UniversityManager
 ```
 
-## Sample output
+The diagram shows the main class relationships and selected methods, rather than every implementation detail.
 
-```text
-=== UniConnect ===
+## Interface screenshots
 
-Users:
-Professor P001: Popławski Jakub
-Student S001: Kenzi Benyettou
-Student S002: Mickal Ruski
-Student S003: Ahmed Zabana
+The following screenshots show the desktop interface with demonstration records.
 
-Courses:
-C001: Programming Fundamentals - Popławski Jakub
+### Dashboard
 
-Enrollments:
-Kenzi Benyettou | Programming Fundamentals | 4.5
-Mickal Ruski | Programming Fundamentals | Not graded
-Ahmed Zabana | Programming Fundamentals | Not graded
+Academic overview and statistics.
 
-Static method example:
-True
-False
+![Dashboard](screenshots/dashboard.png)
 
-Validation example:
-Invalid grade.
-```
+### Students
 
+Student registration and search.
+
+![Students](screenshots/students.png)
+
+### Courses
+
+Course management.
+
+![Courses](screenshots/courses.png)
+
+### Grades
+
+Grade management.
+
+![Grades](screenshots/grades.png)
+
+## Demonstration
+
+Open Students to add a student, Courses to add a course, Enrollments to register using either overload, and Grades to enter a valid grade. Duplicate enrollments, invalid grades and full courses are rejected. Dashboard displays average grades and earned credits. Assignments supports deadline creation and recording submissions; Notifications displays deadline status. Changes persist across restarts.
+
+## MVP limitations
+
+Local single-user application; no authentication, network access, file submissions or automatic push notifications. Student and professor records can be added and searched, not edited or deleted. SQLite stores a serialized model snapshot.

@@ -32,12 +32,16 @@ class Professor(User):
 
 
 class Course:
-    def __init__(self, course_id, title, professor):
+    def __init__(self, course_id, title, professor, credits=5, capacity=30):
         if not course_id or not title.strip() or not isinstance(professor, Professor):
             raise ValueError('A valid ID, title and professor are required.')
         self.id = course_id
         self.title = title
+        if credits <= 0 or capacity <= 0:
+            raise ValueError("Credits and capacity must be positive.")
         self.professor = professor
+        self.credits = credits
+        self.capacity = capacity
 
 
 class Enrollment:
@@ -72,3 +76,20 @@ class Enrollment:
         if not self.is_valid_grade(grade):
             raise ValueError('Invalid grade.')
         self.__grade = grade
+
+
+class Assignment:
+    def __init__(self, assignment_id, course, title, deadline):
+        from datetime import date
+        if not assignment_id or not title.strip():
+            raise ValueError('ID and title are required.')
+        self.id = assignment_id
+        self.course = course
+        self.title = title
+        self.deadline = date.fromisoformat(deadline)
+        self.submissions = set()
+
+    def submit(self, student, manager):
+        if not any(e.student is student and e.course is self.course for e in manager.enrollments):
+            raise ValueError('Student must be enrolled.')
+        self.submissions.add(student.id)
