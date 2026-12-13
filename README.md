@@ -95,25 +95,25 @@ The following screenshots show the desktop interface with demonstration records.
 
 Academic overview and statistics.
 
-![Dashboard](screenshots/dashboard.png)
+![Dashboard](dashboard.png)h
 
 ### Students
 
 Student registration and search.
 
-![Students](screenshots/students.png)
+![Students](students.png)
 
 ### Courses
 
 Course management.
 
-![Courses](screenshots/courses.png)
+![Courses](courses.png)
 
 ### Grades
 
 Grade management.
 
-![Grades](screenshots/grades.png)
+![Grades](grades.png)
 
 ## Demonstration
 
